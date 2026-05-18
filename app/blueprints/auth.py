@@ -26,6 +26,10 @@ def role_required(*roles):
         return decorated
     return decorator
 
+@auth.route('/')
+def index():
+    return redirect(url_for('auth.login'))
+
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
