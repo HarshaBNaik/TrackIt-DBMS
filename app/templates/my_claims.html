@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}My Claims - TrackIt{% endblock %}
+
+{% block content %}
+<div class="row mb-4 pt-2">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h2 class="fw-bold mb-0" style="color: var(--primary-color);">My Claims</h2>
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold">Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4 py-3 text-uppercase text-muted border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Item Title</th>
+                                <th class="py-3 text-uppercase text-muted border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Status</th>
+                                <th class="py-3 text-uppercase text-muted border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">OTP Code</th>
+                                <th class="py-3 text-uppercase text-muted border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Expires At</th>
+                                <th class="pe-4 py-3 text-uppercase text-muted text-end border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Attempts Left</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if claims %}
+                                {% for claim in claims %}
+                                <tr>
+                                    <td class="ps-4 py-3 border-light fw-bold text-dark">{{ claim.item_title }}</td>
+                                    <td class="py-3 border-light">
+                                        {% if claim.claim_status == 'otp_sent' %}
+                                            <span class="badge bg-warning text-dark rounded-pill px-3 py-1">Pending</span>
+                                        {% else %}
+                                            <span class="badge bg-success rounded-pill px-3 py-1"><i class="fa-solid fa-check-circle me-1"></i> Verified/Completed</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-3 border-light">
+                                        {% if claim.claim_status == 'otp_sent' %}
+                                            <div class="fw-bold text-white d-inline-block px-3 py-1 rounded-3 shadow-sm" style="background-color: var(--primary-color); letter-spacing: 2px;">
+                                                {{ claim.otp_code }}
+                                            </div>
+                                        {% else %}
+                                            <span class="badge bg-secondary rounded-pill px-3 py-1">Used</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-3 border-light">
+                                        <span class="small fw-bold text-muted"><i class="fa-regular fa-clock me-1"></i> {{ claim.otp_expires_at.strftime('%Y-%m-%d %H:%M') if claim.otp_expires_at else 'N/A' }}</span>
+                                    </td>
+                                    <td class="pe-4 py-3 text-end border-light fw-bold {% if claim.attempts_left < 2 %}text-danger{% else %}text-success{% endif %}">
+                                        {{ claim.attempts_left }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5">
+                                        <div class="bg-light d-inline-block p-4 rounded-circle mb-3">
+                                            <i class="fa-solid fa-folder-open fs-1 text-muted opacity-50"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-muted">No claims found</h5>
+                                        <p class="mb-0 text-secondary small">You haven't made any claims yet.</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

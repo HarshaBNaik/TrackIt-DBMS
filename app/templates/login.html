@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Login - TrackIt{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="col-md-8 col-lg-6 col-xl-5">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="d-inline-block p-3 rounded-circle mb-3" style="background-color: rgba(26, 35, 126, 0.1);">
+                        <i class="fa-solid fa-magnifying-glass-location fs-1" style="color: var(--primary-color);"></i>
+                    </div>
+                    <h2 class="fw-bold mb-1" style="color: var(--primary-color);">Welcome Back</h2>
+                    <p class="text-muted">Sign in to your TrackIt account</p>
+                </div>
+                
+                <form action="{{ url_for('auth.login') if 'auth' in request.blueprint else '/login' }}" method="POST">
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-medium">Email address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-regular fa-envelope text-muted"></i></span>
+                            <input type="email" class="form-control border-start-0 bg-light py-2" id="email" name="email" placeholder="name@example.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="password" class="form-label fw-medium mb-0">Password</label>
+                            <a href="#" class="text-decoration-none small" style="color: var(--accent-color);">Forgot password?</a>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                            <input type="password" class="form-control border-start-0 bg-light py-2" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mb-4">
+                        <button type="submit" class="btn btn-primary-custom py-2 fw-semibold fs-5 rounded-3">Sign In</button>
+                    </div>
+                </form>
+                
+                <div class="text-center pt-3 border-top">
+                    <p class="mb-0 text-muted">Don't have an account? <a href="{{ url_for('auth.register') if 'auth' in request.blueprint else '/register' }}" class="text-decoration-none fw-bold" style="color: var(--accent-color);">Create one now</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Admin — Pending Claims{% endblock %}
+
+{% block content %}
+<div class="row mb-4 pt-2">
+    <div class="col-12">
+        <h2 class="fw-bold" style="color: var(--primary-color);">Admin — Pending Claims</h2>
+        <p class="text-muted">Review and verify student claims using OTP.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4 py-3 text-uppercase text-muted border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Claimer Name & Roll No</th>
+                                <th class="py-3 text-uppercase text-muted border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Item Title</th>
+                                <th class="py-3 text-uppercase text-muted border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Claim Reason</th>
+                                <th class="py-3 text-uppercase text-muted border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Time Since Claim</th>
+                                <th class="py-3 text-uppercase text-muted border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">Attempts Left</th>
+                                <th class="pe-4 py-3 text-uppercase text-muted text-end border-0" style="font-size: 0.8rem; letter-spacing: 0.5px;">OTP Entry</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if claims %}
+                                {% for claim in claims %}
+                                <tr>
+                                    <td class="ps-4 py-3 border-light">
+                                        <div class="fw-bold text-dark fs-6">{{ claim.first_name }} {{ claim.last_name }}</div>
+                                        <div class="small text-muted">{{ claim.roll_number }}</div>
+                                    </td>
+                                    <td class="py-3 border-light">
+                                        <div class="fw-bold text-dark">{{ claim.item_title }}</div>
+                                    </td>
+                                    <td class="py-3 border-light">
+                                        <div class="small text-muted text-wrap" style="max-width: 200px;">{{ claim.claim_reason }}</div>
+                                    </td>
+                                    <td class="py-3 border-light">
+                                        <div class="text-warning fw-bold bg-warning bg-opacity-10 d-inline-block px-3 py-1 rounded-pill"><i class="fa-regular fa-clock me-1"></i> {{ claim.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                                    </td>
+                                    <td class="py-3 border-light">
+                                        <span class="fw-bold {% if claim.attempts_left < 2 %}text-danger{% else %}text-success{% endif %}">
+                                            {{ claim.attempts_left }}
+                                        </span>
+                                    </td>
+                                    <td class="pe-4 py-3 text-end border-light">
+                                        <form method="POST" action="/admin/verify-otp" class="d-flex justify-content-end align-items-center gap-2 m-0">
+                                            <input type="hidden" name="claim_id" value="{{ claim.claim_id }}">
+                                            <input type="text" name="entered_otp" class="form-control form-control-sm text-center fw-bold" placeholder="Enter 6-digit OTP" maxlength="6" style="width: 140px; letter-spacing: 2px;" required>
+                                            <button type="submit" class="btn btn-success btn-sm fw-bold px-3">Verify OTP</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5">
+                                        <div class="bg-light d-inline-block p-4 rounded-circle mb-3">
+                                            <i class="fa-solid fa-check-double fs-1 text-success opacity-50"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-muted">No pending claims</h5>
+                                        <p class="mb-0 text-secondary small">All claims have been processed successfully.</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

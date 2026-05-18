@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TrackIt{% endblock %}
+
+{% block content %}
+<div class="row mb-4 pt-2">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h2 class="fw-bold mb-3 mb-md-0" style="color: var(--primary-color);">Welcome back, {{ session.get('user_name', 'User') }}!</h2>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('main.report_lost') if 'main' in request.blueprint else '/report-lost' }}" class="btn btn-accent shadow-sm px-4"><i class="fa-solid fa-plus me-1"></i> Report Lost</a>
+                <a href="{{ url_for('main.report_found') if 'main' in request.blueprint else '/report-found' }}" class="btn btn-primary-custom shadow-sm px-4"><i class="fa-solid fa-hand-holding me-1"></i> Report Found</a>
+            </div>
+        </div>
+        <p class="text-muted">Here's an overview of your campus lost & found activity.</p>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100 rounded-4" style="border-bottom: 4px solid var(--primary-color) !important;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-bold mb-2 text-uppercase" style="font-size: 0.8rem; letter-spacing: 0.5px;">My Lost Items</h6>
+                        <h2 class="fw-bold mb-0">{{ lost_count }}</h2>
+                    </div>
+                    <div class="p-3 rounded-circle" style="background-color: rgba(26, 35, 126, 0.1);">
+                        <i class="fa-solid fa-magnifying-glass fs-3" style="color: var(--primary-color);"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white border-0 py-3 px-4 rounded-bottom-4">
+                <a href="{{ url_for('main.my_items') if 'main' in request.blueprint else '/my-items' }}#lost" class="text-decoration-none small fw-semibold" style="color: var(--primary-color);">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100 rounded-4" style="border-bottom: 4px solid #0dcaf0 !important;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-bold mb-2 text-uppercase" style="font-size: 0.8rem; letter-spacing: 0.5px;">My Found Items</h6>
+                        <h2 class="fw-bold mb-0">{{ found_count }}</h2>
+                    </div>
+                    <div class="bg-info bg-opacity-10 p-3 rounded-circle">
+                        <i class="fa-solid fa-box-open fs-3 text-info"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white border-0 py-3 px-4 rounded-bottom-4">
+                <a href="{{ url_for('main.my_items') if 'main' in request.blueprint else '/my-items' }}#found" class="text-decoration-none small fw-semibold text-info">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100 rounded-4" style="border-bottom: 4px solid var(--accent-color) !important;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-bold mb-2 text-uppercase" style="font-size: 0.8rem; letter-spacing: 0.5px;">Matched Items</h6>
+                        <h2 class="fw-bold mb-0">{{ matched_count }}</h2>
+                    </div>
+                    <div class="p-3 rounded-circle" style="background-color: rgba(255, 111, 0, 0.1);">
+                        <i class="fa-solid fa-handshake fs-3" style="color: var(--accent-color);"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white border-0 py-3 px-4 rounded-bottom-4">
+                <a href="{{ url_for('main.my_items') if 'main' in request.blueprint else '/my-items' }}" class="text-decoration-none small fw-semibold" style="color: var(--accent-color);">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100 rounded-4" style="border-bottom: 4px solid var(--success-color) !important;">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted fw-bold mb-2 text-uppercase" style="font-size: 0.8rem; letter-spacing: 0.5px;">Returned Items</h6>
+                        <h2 class="fw-bold mb-0">{{ returned_count }}</h2>
+                    </div>
+                    <div class="p-3 rounded-circle" style="background-color: rgba(46, 125, 50, 0.1);">
+                        <i class="fa-solid fa-circle-check fs-3" style="color: var(--success-color);"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-white border-0 py-3 px-4 rounded-bottom-4">
+                <a href="{{ url_for('main.my_items') if 'main' in request.blueprint else '/my-items' }}" class="text-decoration-none small fw-semibold" style="color: var(--success-color);">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Recent Notifications -->
+    <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="fa-regular fa-bell me-2" style="color: var(--accent-color);"></i> Recent Notifications</h5>
+                <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Mark all read</a>
+            </div>
+            <div class="card-body p-4">
+                {% if notifications %}
+                    <div class="list-group list-group-flush gap-2">
+                        {% for notif in notifications[:5] %}
+                            <a href="#" class="list-group-item list-group-item-action p-3 border-0 rounded-3 shadow-sm {% if not notif.is_read %}bg-light{% endif %}" {% if not notif.is_read %}style="border-left: 4px solid var(--accent-color) !important;"{% endif %}>
+                                <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                                    <h6 class="mb-0 fw-bold" style="color: var(--primary-color);">{{ notif.title }}</h6>
+                                    <small class="text-muted fw-medium">{{ notif.time_ago }}</small>
+                                </div>
+                                <p class="mb-0 small text-secondary">{{ notif.message }}</p>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <!-- Placeholder when no notifications exist -->
+                    <div class="text-center py-5 text-muted">
+                        <div class="bg-light d-inline-block p-4 rounded-circle mb-3">
+                            <i class="fa-regular fa-bell-slash fs-1 opacity-50"></i>
+                        </div>
+                        <h5 class="fw-bold">No notifications yet</h5>
+                        <p class="mb-0">You'll see alerts here when matches are found or item status changes.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions Panel -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 h-100" style="background: linear-gradient(145deg, rgba(26,35,126,0.05) 0%, rgba(26,35,126,0.1) 100%);">
+            <div class="card-body p-4 text-center d-flex flex-column justify-content-center">
+                <div class="mb-4">
+                    <div class="bg-white d-inline-block p-3 rounded-circle shadow-sm mb-3">
+                        <i class="fa-solid fa-bolt fs-2" style="color: var(--accent-color);"></i>
+                    </div>
+                    <h4 class="fw-bold mb-2" style="color: var(--primary-color);">Quick Actions</h4>
+                    <p class="text-muted small px-3">Need to do something fast? Use these shortcuts to navigate.</p>
+                </div>
+                
+                <div class="d-grid gap-3">
+                    <a href="{{ url_for('main.report_lost') if 'main' in request.blueprint else '/report-lost' }}" class="btn btn-white shadow-sm bg-white text-start p-3 fw-bold rounded-3" style="color: var(--text-color); transition: all 0.2s;">
+                        <i class="fa-solid fa-magnifying-glass me-3 fs-5" style="color: var(--primary-color);"></i> I Lost Something
+                    </a>
+                    <a href="{{ url_for('main.report_found') if 'main' in request.blueprint else '/report-found' }}" class="btn btn-white shadow-sm bg-white text-start p-3 fw-bold rounded-3" style="color: var(--text-color); transition: all 0.2s;">
+                        <i class="fa-solid fa-box-open me-3 fs-5" style="color: var(--accent-color);"></i> I Found Something
+                    </a>
+                    <a href="{{ url_for('main.my_items') if 'main' in request.blueprint else '/my-items' }}" class="btn btn-white shadow-sm bg-white text-start p-3 fw-bold rounded-3" style="color: var(--text-color); transition: all 0.2s;">
+                        <i class="fa-solid fa-list-check me-3 fs-5" style="color: var(--success-color);"></i> Manage My Items
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
