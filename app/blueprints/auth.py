@@ -44,18 +44,20 @@ def login():
             
             # Compare password directly (plain text for now)
             if user and user['password_hash'] == password:
-                session['user_id'] = user['user_id']
-                session['user_name'] = user['first_name'] + ' ' + user['last_name']
-                session['user_role'] = user['role']
+                # Clear any previous session first to prevent mixing
+                session.clear()
+                session['user_id']    = user['user_id']
+                session['user_name']  = user['first_name'] + ' ' + user['last_name']
+                session['user_role']  = user['role']
                 session['user_email'] = user['email']
                 
                 role = user['role']
                 if role == 'desk_admin':
-                    return redirect('/admin/claims')
+                    return redirect(url_for('admin.admin_claims'))
                 elif role == 'super_admin':
-                    return redirect('/superadmin/dashboard')
+                    return redirect(url_for('superadmin.dashboard'))
                 else:
-                    return redirect('/dashboard')
+                    return redirect(url_for('student.dashboard'))
             else:
                 flash("Invalid email or password.", "danger")
         except Exception as e:
@@ -123,5 +125,4 @@ def register():
 @auth.route('/logout', methods=['GET'])
 def logout():
     session.clear()
-    flash("You have been logged out successfully.", "success")
     return redirect(url_for('auth.login'))

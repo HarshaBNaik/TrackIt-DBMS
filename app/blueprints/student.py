@@ -59,37 +59,57 @@ def dashboard():
     try:
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
-        
-        # Count lost items
-        cursor.execute("SELECT COUNT(*) as cnt FROM items WHERE reporter_id=%s AND report_type='lost'", (user_id,))
+
+        # Lost count (exclude returned)
+        cursor.execute("""
+            SELECT COUNT(*) as cnt FROM items
+            WHERE reporter_id=%s
+            AND report_type='lost'
+            AND status != 'returned'
+        """, (user_id,))
         lost_count = cursor.fetchone()['cnt']
-        
-        # Count found items
-        cursor.execute("SELECT COUNT(*) as cnt FROM items WHERE reporter_id=%s AND report_type='found'", (user_id,))
+
+        # Found count (exclude returned)
+        cursor.execute("""
+            SELECT COUNT(*) as cnt FROM items
+            WHERE reporter_id=%s
+            AND report_type='found'
+            AND status != 'returned'
+        """, (user_id,))
         found_count = cursor.fetchone()['cnt']
-        
-        # Count matched items
+
+        # Matched count
         cursor.execute("""
             SELECT COUNT(*) as cnt FROM matches m
-            JOIN items i ON m.lost_item_id=i.item_id
-            WHERE i.reporter_id=%s AND m.match_status='pending'
+            JOIN items i ON m.lost_item_id = i.item_id
+            WHERE i.reporter_id = %s
+            AND m.match_status = 'pending'
         """, (user_id,))
         matched_count = cursor.fetchone()['cnt']
-        
-        # Count returned items
-        cursor.execute("SELECT COUNT(*) as cnt FROM items WHERE reporter_id=%s AND status='returned'", (user_id,))
+
+        # Returned count
+        cursor.execute("""
+            SELECT COUNT(*) as cnt FROM items
+            WHERE reporter_id=%s
+            AND status='returned'
+        """, (user_id,))
         returned_count = cursor.fetchone()['cnt']
-        
-        # Get notifications
-        cursor.execute("SELECT * FROM notifications WHERE user_id=%s ORDER BY created_at DESC LIMIT 5", (user_id,))
+
+        # Notifications
+        cursor.execute("""
+            SELECT * FROM notifications
+            WHERE user_id=%s
+            ORDER BY created_at DESC LIMIT 5
+        """, (user_id,))
         notifications = cursor.fetchall()
-        
-        return render_template('dashboard.html', 
-                               lost_count=lost_count, 
-                               found_count=found_count, 
-                               matched_count=matched_count, 
-                               returned_count=returned_count,
-                               notifications=notifications)
+
+        return render_template('dashboard.html',
+            lost_count=lost_count,
+            found_count=found_count,
+            matched_count=matched_count,
+            returned_count=returned_count,
+            notifications=notifications,
+            user_name=session.get('user_name'))
     except Exception as e:
         flash(f"An error occurred: {str(e)}", "danger")
         return redirect(url_for('auth.login'))
@@ -194,14 +214,15 @@ def report_found():
 @student.route('/my-items', methods=['GET'])
 @login_required
 def my_items():
-    user_id = session['user_id']
     conn = None
     cursor = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
+        
+        # For lost items:
         cursor.execute("""
-            SELECT i.*, c.category_name, 
+            SELECT i.*, c.category_name,
                    l.building_name, l.room_number
             FROM items i
             LEFT JOIN categories c 
@@ -209,14 +230,31 @@ def my_items():
             LEFT JOIN locations l 
                 ON i.location_id = l.location_id
             WHERE i.reporter_id = %s
+            AND i.report_type = 'lost'
+            AND i.status != 'returned'
             ORDER BY i.created_at DESC
-        """, (user_id,))
-        
-        all_items = cursor.fetchall()
-        lost_items = [item for item in all_items if item['report_type'] == 'lost']
-        found_items = [item for item in all_items if item['report_type'] == 'found']
-        
-        return render_template('my_items.html', lost_items=lost_items, found_items=found_items)
+        """, (session['user_id'],))
+        lost_items = cursor.fetchall()
+
+        # For found items:
+        cursor.execute("""
+            SELECT i.*, c.category_name,
+                   l.building_name, l.room_number
+            FROM items i
+            LEFT JOIN categories c 
+                ON i.category_id = c.category_id
+            LEFT JOIN locations l 
+                ON i.location_id = l.location_id
+            WHERE i.reporter_id = %s
+            AND i.report_type = 'found'
+            AND i.status != 'returned'
+            ORDER BY i.created_at DESC
+        """, (session['user_id'],))
+        found_items = cursor.fetchall()
+
+        return render_template('my_items.html',
+            lost_items=lost_items,
+            found_items=found_items)
     except Exception as e:
         flash(f"An error occurred: {str(e)}", "danger")
         return redirect(url_for('student.dashboard'))
@@ -322,57 +360,49 @@ def create_match():
 @student.route('/claim/<int:match_id>', methods=['POST'])
 @login_required
 def initiate_claim(match_id):
-    claim_reason = request.form.get('claim_reason', '')
     conn = None
     cursor = None
     try:
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
-        
-        # Get match details (lost item is what is being claimed back)
-        cursor.execute("""
-            SELECT m.lost_item_id, m.found_item_id,
-                   i.title
-            FROM matches m
-            JOIN items i ON m.lost_item_id = i.item_id
-            WHERE m.match_id = %s
-        """, (match_id,))
+
+        claim_reason = request.form.get('claim_reason', '')
+
+        # Get match to find the lost item_id
+        cursor.execute(
+            "SELECT * FROM matches WHERE match_id=%s",
+            (match_id,))
         match = cursor.fetchone()
-        
         if not match:
-            flash('Match not found.', 'error')
+            flash('Match not found', 'error')
             return redirect(url_for('student.my_items'))
-        
-        # Generate 6 digit OTP
+
+        # Use lost_item_id as the item being claimed
+        item_id = match['lost_item_id']
+
+        # Generate OTP
         otp = str(random.randint(100000, 999999))
         expires = datetime.now() + timedelta(minutes=10)
-        
-        # Insert claim — uses item_id (lost item) per actual schema
+
+        # Insert claim using correct columns (no claim_reason column in schema)
         cursor.execute("""
-            INSERT INTO claims 
-            (item_id, claimer_id, claim_reason,
-             claim_status, otp_code, otp_expires_at)
-            VALUES (%s, %s, %s, 'initiated', %s, %s)
-        """, (match['lost_item_id'], session['user_id'], claim_reason, otp, expires))
-        claim_id = cursor.lastrowid
-        
-        # Notify all desk admins
-        cursor.execute("SELECT user_id FROM users WHERE role='desk_admin'")
-        admins = cursor.fetchall()
-        for adm in admins:
-            cursor.execute("""
-                INSERT INTO notifications 
-                (user_id, title, message, notif_type)
-                VALUES (%s, 'New Claim', 'A student has initiated a claim for an item.', 'claim_update')
-            """, (adm['user_id'],))
-            
+            INSERT INTO claims
+            (item_id, claimer_id, otp_code,
+             otp_expires_at, claim_status)
+            VALUES (%s, %s, %s, %s, 'initiated')
+        """, (item_id, session['user_id'], otp, expires))
         conn.commit()
-        
-        item_title = match['title']
+
+        # Get item title for display
+        cursor.execute(
+            "SELECT title FROM items WHERE item_id=%s",
+            (item_id,))
+        item = cursor.fetchone()
+
         return render_template('otp_show.html',
             otp=otp,
-            claim_id=claim_id,
-            item_title=item_title)
+            item_title=item['title'] if item else 'Your Item')
+
     except Exception as e:
         if conn: conn.rollback()
         flash(f'Error: {str(e)}', 'error')
@@ -380,6 +410,7 @@ def initiate_claim(match_id):
     finally:
         if cursor: cursor.close()
         if conn: conn.close()
+
 
 @student.route('/my-claims')
 @login_required
@@ -394,10 +425,8 @@ def my_claims():
                    c.otp_code,
                    c.claim_status,
                    c.otp_expires_at,
-                   c.otp_attempts,
                    c.created_at,
-                   i.title as item_title,
-                   (3 - c.otp_attempts) as attempts_left
+                   i.title as item_title
             FROM claims c
             JOIN items i ON i.item_id = c.item_id
             WHERE c.claimer_id = %s

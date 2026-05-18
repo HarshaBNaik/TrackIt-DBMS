@@ -8,8 +8,8 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap">
             <h2 class="fw-bold mb-3 mb-md-0" style="color: var(--primary-color);">Welcome back, {{ session.get('user_name', 'User') }}!</h2>
             <div class="d-flex gap-2">
-                <a href="{{ url_for('main.report_lost') if 'main' in request.blueprint else '/report-lost' }}" class="btn btn-accent shadow-sm px-4"><i class="fa-solid fa-plus me-1"></i> Report Lost</a>
-                <a href="{{ url_for('main.report_found') if 'main' in request.blueprint else '/report-found' }}" class="btn btn-primary-custom shadow-sm px-4"><i class="fa-solid fa-hand-holding me-1"></i> Report Found</a>
+                <a href="{{ url_for('student.report_lost') }}" class="btn btn-accent shadow-sm px-4"><i class="fa-solid fa-plus me-1"></i> Report Lost</a>
+                <a href="{{ url_for('student.report_found') }}" class="btn btn-primary-custom shadow-sm px-4"><i class="fa-solid fa-hand-holding me-1"></i> Report Found</a>
             </div>
         </div>
         <p class="text-muted">Here's an overview of your campus lost & found activity.</p>
@@ -32,7 +32,7 @@
                 </div>
             </div>
             <div class="card-footer bg-white border-0 py-3 px-4 rounded-bottom-4">
-                <a href="{{ url_for('main.my_items') if 'main' in request.blueprint else '/my-items' }}#lost" class="text-decoration-none small fw-semibold" style="color: var(--primary-color);">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                <a href="{{ url_for('student.my_items') }}#lost" class="text-decoration-none small fw-semibold" style="color: var(--primary-color);">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
             </div>
         </div>
     </div>
@@ -51,7 +51,7 @@
                 </div>
             </div>
             <div class="card-footer bg-white border-0 py-3 px-4 rounded-bottom-4">
-                <a href="{{ url_for('main.my_items') if 'main' in request.blueprint else '/my-items' }}#found" class="text-decoration-none small fw-semibold text-info">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                <a href="{{ url_for('student.my_items') }}#found" class="text-decoration-none small fw-semibold text-info">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
             </div>
         </div>
     </div>
@@ -70,7 +70,7 @@
                 </div>
             </div>
             <div class="card-footer bg-white border-0 py-3 px-4 rounded-bottom-4">
-                <a href="{{ url_for('main.my_items') if 'main' in request.blueprint else '/my-items' }}" class="text-decoration-none small fw-semibold" style="color: var(--accent-color);">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                <a href="{{ url_for('student.my_items') }}" class="text-decoration-none small fw-semibold" style="color: var(--accent-color);">View Details <i class="fa-solid fa-arrow-right ms-1"></i></a>
             </div>
         </div>
     </div>
@@ -143,13 +143,13 @@
                 </div>
                 
                 <div class="d-grid gap-3">
-                    <a href="{{ url_for('main.report_lost') if 'main' in request.blueprint else '/report-lost' }}" class="btn btn-white shadow-sm bg-white text-start p-3 fw-bold rounded-3" style="color: var(--text-color); transition: all 0.2s;">
+                    <a href="{{ url_for('student.report_lost') }}" class="btn btn-white shadow-sm bg-white text-start p-3 fw-bold rounded-3" style="color: var(--text-color); transition: all 0.2s;">
                         <i class="fa-solid fa-magnifying-glass me-3 fs-5" style="color: var(--primary-color);"></i> I Lost Something
                     </a>
-                    <a href="{{ url_for('main.report_found') if 'main' in request.blueprint else '/report-found' }}" class="btn btn-white shadow-sm bg-white text-start p-3 fw-bold rounded-3" style="color: var(--text-color); transition: all 0.2s;">
+                    <a href="{{ url_for('student.report_found') }}" class="btn btn-white shadow-sm bg-white text-start p-3 fw-bold rounded-3" style="color: var(--text-color); transition: all 0.2s;">
                         <i class="fa-solid fa-box-open me-3 fs-5" style="color: var(--accent-color);"></i> I Found Something
                     </a>
-                    <a href="{{ url_for('main.my_items') if 'main' in request.blueprint else '/my-items' }}" class="btn btn-white shadow-sm bg-white text-start p-3 fw-bold rounded-3" style="color: var(--text-color); transition: all 0.2s;">
+                    <a href="{{ url_for('student.my_items') }}" class="btn btn-white shadow-sm bg-white text-start p-3 fw-bold rounded-3" style="color: var(--text-color); transition: all 0.2s;">
                         <i class="fa-solid fa-list-check me-3 fs-5" style="color: var(--success-color);"></i> Manage My Items
                     </a>
                 </div>

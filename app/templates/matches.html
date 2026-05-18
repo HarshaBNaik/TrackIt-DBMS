@@ -11,7 +11,17 @@
                 <li class="breadcrumb-item active" aria-current="page">Matches</li>
             </ol>
         </nav>
-        <h2 class="fw-bold mb-0" style="color: var(--primary-color);">Review Matches</h2>
+        <h2 class="fw-bold mb-3" style="color: var(--primary-color);">Review Matches</h2>
+        <div class="mb-3">
+            <a href="{{ url_for('student.dashboard') }}"
+               class="btn btn-outline-secondary btn-sm me-2">
+                ← Dashboard
+            </a>
+            <a href="{{ url_for('student.my_items') }}"
+               class="btn btn-outline-primary btn-sm">
+                ← My Items
+            </a>
+        </div>
     </div>
 </div>
 
