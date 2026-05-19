@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}All Users{% endblock %}
+
+{% block styles %}
+<style>
+    .page-header {
+        border-bottom: 3px solid #ff6f00;
+        padding-bottom: 1rem;
+        margin-bottom: 2rem;
+    }
+    .search-box {
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 0.95rem;
+        transition: border-color 0.2s ease;
+    }
+    .search-box:focus {
+        border-color: #1a237e;
+        box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+        outline: none;
+    }
+    .users-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .table-users thead th {
+        background-color: #1a237e;
+        color: white;
+        font-weight: 600;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: none;
+        padding: 14px 16px;
+        white-space: nowrap;
+    }
+    .table-users tbody td {
+        padding: 12px 16px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+    .table-users tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    .table-users tbody tr:hover {
+        background-color: #f0f0ff;
+    }
+    .role-student { background-color: #1565c0; color: white; }
+    .role-desk_admin { background-color: #ff6f00; color: white; }
+    .role-super_admin { background-color: #c62828; color: white; }
+    .user-count-badge {
+        background: linear-gradient(135deg, #1a237e, #3949ab);
+        color: white;
+        padding: 8px 18px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    .no-results {
+        display: none;
+        text-align: center;
+        padding: 40px 20px;
+        color: #9e9e9e;
+    }
+    .no-results.show {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center">
+    <div>
+        <h2 class="fw-bold mb-1" style="color: #1a237e;">
+            <i class="fa-solid fa-users-gear me-2"></i>All Registered Users
+        </h2>
+        <p class="text-muted mb-0">Manage and monitor all user accounts on TrackIt.</p>
+    </div>
+    <div class="d-flex align-items-center gap-3 mt-2 mt-md-0">
+        <span class="user-count-badge">
+            <i class="fa-solid fa-user-group me-1"></i> {{ users | length }} Users
+        </span>
+        <a href="{{ url_for('superadmin.super_dashboard') }}" class="btn btn-outline-secondary rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="row mb-4">
+    <div class="col-md-5">
+        <div class="input-group">
+            <span class="input-group-text bg-white border-end-0" style="border: 2px solid #e0e0e0; border-radius: 10px 0 0 10px;">
+                <i class="fa-solid fa-magnifying-glass text-muted"></i>
+            </span>
+            <input type="text" id="userSearch" class="form-control search-box border-start-0"
+                   placeholder="Search by name or email..."
+                   style="border-radius: 0 10px 10px 0;">
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="card users-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-users mb-0" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Roll No</th>
+                        <th>Role</th>
+                        <th>Phone</th>
+                        <th>Joined Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr class="user-row">
+                        <td class="fw-semibold text-muted">{{ loop.index }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center me-2"
+                                     style="width: 34px; height: 34px; background-color: #e8eaf6; color: #1a237e; font-weight: 700; font-size: 0.8rem;">
+                                    {{ user.first_name[0] | upper }}{{ user.last_name[0] | upper }}
+                                </div>
+                                <span class="fw-semibold">{{ user.first_name }} {{ user.last_name }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-muted">{{ user.email }}</span>
+                        </td>
+                        <td>
+                            <code class="text-dark">{{ user.roll_number if user.roll_number else '—' }}</code>
+                        </td>
+                        <td>
+                            <span class="badge role-{{ user.role }} px-3 py-2 text-capitalize">
+                                {% if user.role == 'super_admin' %}
+                                    <i class="fa-solid fa-crown me-1"></i>
+                                {% elif user.role == 'desk_admin' %}
+                                    <i class="fa-solid fa-shield me-1"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-graduation-cap me-1"></i>
+                                {% endif %}
+                                {{ user.role | replace('_', ' ') }}
+                            </span>
+                        </td>
+                        <td>{{ user.phone_number if user.phone_number else '—' }}</td>
+                        <td>
+                            <span class="text-muted">
+                                <i class="fa-regular fa-calendar me-1"></i>
+                                {{ user.created_at.strftime('%d %b %Y') if user.created_at else '—' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- No Results Message -->
+        <div class="no-results" id="noResults">
+            <i class="fa-solid fa-user-slash fs-1 mb-3 d-block"></i>
+            <p class="fw-semibold mb-1">No users match your search</p>
+            <small>Try a different name or email address.</small>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Client-side search filter
+    document.getElementById('userSearch').addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('.user-row');
+        let visibleCount = 0;
+
+        rows.forEach(function(row) {
+            const name = row.cells[1].textContent.toLowerCase();
+            const email = row.cells[2].textContent.toLowerCase();
+            const matches = name.includes(query) || email.includes(query);
+            row.style.display = matches ? '' : 'none';
+            if (matches) visibleCount++;
+        });
+
+        const noResults = document.getElementById('noResults');
+        if (visibleCount === 0 && query.length > 0) {
+            noResults.classList.add('show');
+        } else {
+            noResults.classList.remove('show');
+        }
+    });
+</script>
+{% endblock %}

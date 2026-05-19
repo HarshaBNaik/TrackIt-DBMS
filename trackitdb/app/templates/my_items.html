@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}My Items - TrackIt{% endblock %}
+
+{% block content %}
+<div class="row mb-4 pt-2">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold mb-0" style="color: var(--primary-color);">My Items</h2>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('main.report_lost') if 'main' in request.blueprint else '/report-lost' }}" class="btn btn-sm btn-outline-primary fw-bold rounded-pill px-3"><i class="fa-solid fa-plus me-1"></i> Report Lost</a>
+                <a href="{{ url_for('main.report_found') if 'main' in request.blueprint else '/report-found' }}" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3"><i class="fa-solid fa-hand-holding me-1"></i> Report Found</a>
+            </div>
+        </div>
+        <p class="text-muted">Manage the items you have reported as lost or found.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 rounded-4 mb-5">
+    <div class="card-header bg-white border-bottom-0 pt-4 px-4 pb-0">
+        <ul class="nav nav-tabs border-bottom-0" id="myItemsTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold px-4 py-3 border-0 border-bottom border-primary border-3 fs-5" id="lost-tab" data-bs-toggle="tab" data-bs-target="#lost-pane" type="button" role="tab" aria-controls="lost-pane" aria-selected="true" style="color: var(--primary-color); background: transparent;">
+                    <i class="fa-solid fa-magnifying-glass me-2"></i> Lost Items
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold px-4 py-3 border-0 text-muted fs-5" id="found-tab" data-bs-toggle="tab" data-bs-target="#found-pane" type="button" role="tab" aria-controls="found-pane" aria-selected="false" style="background: transparent;">
+                    <i class="fa-solid fa-box-open me-2"></i> Found Items
+                </button>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="card-body p-0">
+        <div class="tab-content" id="myItemsTabContent">
+            
+            <!-- Lost Items Tab Pane -->
+            <div class="tab-pane fade show active" id="lost-pane" role="tabpanel" aria-labelledby="lost-tab" tabindex="0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4 py-3 text-uppercase text-muted" style="font-size: 0.8rem; letter-spacing: 0.5px;">Item Details</th>
+                                <th class="py-3 text-uppercase text-muted" style="font-size: 0.8rem; letter-spacing: 0.5px;">Category & Location</th>
+                                <th class="py-3 text-uppercase text-muted" style="font-size: 0.8rem; letter-spacing: 0.5px;">Date Lost</th>
+                                <th class="py-3 text-uppercase text-muted" style="font-size: 0.8rem; letter-spacing: 0.5px;">Status</th>
+                                <th class="pe-4 py-3 text-uppercase text-muted text-end" style="font-size: 0.8rem; letter-spacing: 0.5px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if lost_items %}
+                                {% for item in lost_items %}
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="fw-bold text-dark fs-6">{{ item.title }}</div>
+                                        <div class="small text-muted text-truncate" style="max-width: 250px;">{{ item.description }}</div>
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="small fw-semibold"><i class="fa-solid fa-tag text-muted me-1"></i> {{ item.category_name }}</div>
+                                        <div class="small text-muted mt-1"><i class="fa-solid fa-location-dot text-muted me-1"></i> {{ item.building_name }} - {{ item.room_number }}</div>
+                                    </td>
+                                    <td class="py-3 text-muted small fw-medium">
+                                        <i class="fa-regular fa-calendar me-1"></i> {{ item.date_lost_found }}
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="badge badge-{{ item.status|lower }} rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                                            {% if item.status|lower == 'open' %}<i class="fa-solid fa-circle-dot me-1 small"></i>{% endif %}
+                                            {% if item.status|lower == 'matched' %}<i class="fa-solid fa-handshake me-1 small"></i>{% endif %}
+                                            {% if item.status|lower == 'returned' %}<i class="fa-solid fa-check me-1 small"></i>{% endif %}
+                                            {{ item.status|capitalize }}
+                                        </span>
+                                    </td>
+                                    <td class="pe-4 py-3 text-end">
+                                        <a href="{{ url_for('student.view_matches', item_id=item.item_id) }}" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-sm">View Matches</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <!-- Mock/Sample Row if no data is passed (for demonstration) -->
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="fw-bold text-dark fs-6">Blue Tupperware Bottle</div>
+                                        <div class="small text-muted text-truncate" style="max-width: 250px;">1 liter water bottle, scratched on the side</div>
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="small fw-semibold"><i class="fa-solid fa-tag text-muted me-1"></i> Accessories</div>
+                                        <div class="small text-muted mt-1"><i class="fa-solid fa-location-dot text-muted me-1"></i> Student Cafeteria</div>
+                                    </td>
+                                    <td class="py-3 text-muted small fw-medium">
+                                        <i class="fa-regular fa-calendar me-1"></i> 2026-05-15
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="badge badge-matched rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                                            <i class="fa-solid fa-handshake me-1 small"></i> Matched
+                                        </span>
+                                    </td>
+                                    <td class="pe-4 py-3 text-end">
+                                        <a href="{{ url_for('main.matches', item_id=1) if 'main' in request.blueprint else '/matches/1' }}" class="btn btn-sm btn-accent rounded-pill px-3 fw-bold shadow-sm">View Matches</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 bg-light border-0 rounded-bottom-4">
+                                        <div class="bg-white d-inline-block p-4 rounded-circle mb-3 shadow-sm">
+                                            <i class="fa-solid fa-magnifying-glass fs-1 text-muted opacity-50"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-muted">No more lost items reported</h5>
+                                        <a href="{{ url_for('main.report_lost') if 'main' in request.blueprint else '/report-lost' }}" class="btn btn-outline-primary btn-sm rounded-pill px-4 mt-2 fw-bold">Report Another Lost Item</a>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Found Items Tab Pane -->
+            <div class="tab-pane fade" id="found-pane" role="tabpanel" aria-labelledby="found-tab" tabindex="0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4 py-3 text-uppercase text-muted" style="font-size: 0.8rem; letter-spacing: 0.5px;">Item Details</th>
+                                <th class="py-3 text-uppercase text-muted" style="font-size: 0.8rem; letter-spacing: 0.5px;">Category & Location</th>
+                                <th class="py-3 text-uppercase text-muted" style="font-size: 0.8rem; letter-spacing: 0.5px;">Date Found</th>
+                                <th class="py-3 text-uppercase text-muted" style="font-size: 0.8rem; letter-spacing: 0.5px;">Status</th>
+                                <th class="pe-4 py-3 text-uppercase text-muted text-end" style="font-size: 0.8rem; letter-spacing: 0.5px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if found_items %}
+                                {% for item in found_items %}
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="fw-bold text-dark fs-6">{{ item.title }}</div>
+                                        <div class="small text-muted text-truncate" style="max-width: 250px;">{{ item.description }}</div>
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="small fw-semibold"><i class="fa-solid fa-tag text-muted me-1"></i> {{ item.category_name }}</div>
+                                        <div class="small text-muted mt-1"><i class="fa-solid fa-location-dot text-muted me-1"></i> {{ item.building_name }} - {{ item.room_number }}</div>
+                                    </td>
+                                    <td class="py-3 text-muted small fw-medium">
+                                        <i class="fa-regular fa-calendar me-1"></i> {{ item.date_lost_found }}
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="badge badge-{{ item.status|lower }} rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                                            {% if item.status|lower == 'open' %}<i class="fa-solid fa-circle-dot me-1 small"></i>{% endif %}
+                                            {% if item.status|lower == 'matched' %}<i class="fa-solid fa-handshake me-1 small"></i>{% endif %}
+                                            {% if item.status|lower == 'returned' %}<i class="fa-solid fa-check me-1 small"></i>{% endif %}
+                                            {{ item.status|capitalize }}
+                                        </span>
+                                        {% if item.handed_to_desk %}
+                                            <div class="small mt-1 text-success fw-bold" style="font-size: 0.75rem;"><i class="fa-solid fa-shield-halved me-1"></i> At Help Desk</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="pe-4 py-3 text-end">
+                                        <a href="{{ url_for('student.view_matches', item_id=item.item_id) }}" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold shadow-sm">View Matches</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 bg-light border-0 rounded-bottom-4">
+                                        <div class="bg-white d-inline-block p-4 rounded-circle mb-3 shadow-sm">
+                                            <i class="fa-solid fa-box-open fs-1 text-muted opacity-50"></i>
+                                        </div>
+                                        <h5 class="fw-bold text-muted">No found items reported</h5>
+                                        <p class="text-muted small mb-3">You haven't reported any found items yet.</p>
+                                        <a href="{{ url_for('main.report_found') if 'main' in request.blueprint else '/report-found' }}" class="btn btn-outline-info btn-sm rounded-pill px-4 fw-bold text-dark border-info">Report Found Item</a>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Script to handle custom styling for tabs
+    document.addEventListener('DOMContentLoaded', function() {
+        const lostTab = document.getElementById('lost-tab');
+        const foundTab = document.getElementById('found-tab');
+        
+        lostTab.addEventListener('click', function() {
+            this.style.color = 'var(--primary-color)';
+            this.style.borderBottom = '3px solid var(--primary-color)';
+            this.classList.remove('text-muted');
+            
+            foundTab.style.color = '';
+            foundTab.style.borderBottom = 'none';
+            foundTab.classList.add('text-muted');
+        });
+        
+        foundTab.addEventListener('click', function() {
+            this.style.color = '#0dcaf0';
+            this.style.borderBottom = '3px solid #0dcaf0';
+            this.classList.remove('text-muted');
+            
+            lostTab.style.color = '';
+            lostTab.style.borderBottom = 'none';
+            lostTab.classList.add('text-muted');
+        });
+        
+        // Handle URL hash to open specific tab (e.g. #found)
+        if(window.location.hash === '#found') {
+            const tab = new bootstrap.Tab(foundTab);
+            tab.show();
+            // trigger click to apply custom styles
+            foundTab.click();
+        }
+    });
+</script>
+{% endblock %}

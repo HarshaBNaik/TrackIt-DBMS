@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Admin — Pending Claims{% endblock %}
+
+{% block content %}
+<div class="row mb-4 pt-2">
+    <div class="col-12">
+        <h2 class="fw-bold" style="color: var(--primary-color);">Admin — Pending Claims</h2>
+        <p class="text-muted">Review and verify student claims using OTP.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Claimer</th>
+                                <th>Roll No</th>
+                                <th>Item</th>
+                                <th>Time</th>
+                                <th>Verify OTP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for claim in claims %}
+                            <tr>
+                                <td>{{ claim.first_name }} {{ claim.last_name }}</td>
+                                <td>{{ claim.roll_number }}</td>
+                                <td>{{ claim.item_title }}</td>
+                                <td>{{ claim.created_at }}</td>
+                                <td>
+                                    <form method="POST" action="/admin/verify-otp"
+                                          class="d-flex gap-2">
+                                        <input type="hidden" name="claim_id"
+                                               value="{{ claim.claim_id }}">
+                                        <input type="text" name="entered_otp"
+                                               placeholder="Enter OTP"
+                                               maxlength="6"
+                                               class="form-control form-control-sm"
+                                               style="width:130px">
+                                        <button type="submit"
+                                                class="btn btn-success btn-sm">
+                                            Verify
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No pending claims right now
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Item Details - TrackIt{% endblock %}
+
+{% block content %}
+<div class="row mb-4 pt-2">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('student.my_items') }}" class="text-decoration-none" style="color: var(--primary-color);">My Items</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Item Details</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center flex-wrap mt-2">
+            <h2 class="fw-bold mb-0" style="color: var(--primary-color);">Item Details</h2>
+            <span class="badge badge-{{ item.status|lower }} rounded-pill px-4 py-2 fs-6 shadow-sm mt-2 mt-sm-0">
+                {{ item.status|capitalize }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 justify-content-center mb-5">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h4 class="fw-bold text-dark border-bottom pb-3 mb-4">{{ item.title }}</h4>
+                
+                <div class="mb-4">
+                    <p class="text-muted small fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;">Description</p>
+                    <p class="text-dark bg-light p-3 rounded-3">{{ item.description }}</p>
+                </div>
+                
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <p class="text-muted small fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;"><i class="fa-solid fa-tag me-1"></i> Category</p>
+                        <p class="text-dark fw-medium fs-5">{{ item.category_name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted small fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;"><i class="fa-regular fa-calendar me-1"></i> Date {{ item.report_type|capitalize }}</p>
+                        <p class="text-dark fw-medium fs-5">{{ item.date_lost_found }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted small fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;"><i class="fa-solid fa-location-dot me-1"></i> Location</p>
+                        <p class="text-dark fw-medium fs-5">{{ item.building_name }} - {{ item.room_number }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted small fw-bold mb-1 text-uppercase" style="letter-spacing: 0.5px;"><i class="fa-solid fa-clock-rotate-left me-1"></i> Reported On</p>
+                        <p class="text-dark fw-medium fs-5">{{ item.created_at.strftime('%Y-%m-%d %H:%M') if item.created_at else 'Unknown' }}</p>
+                    </div>
+                </div>
+                
+                {% if matches %}
+                <div class="mt-5 border-top pt-4">
+                    <h5 class="fw-bold mb-4"><i class="fa-solid fa-handshake text-accent me-2"></i> Potential Matches</h5>
+                    <div class="list-group">
+                        {% for match in matches %}
+                        <div class="list-group-item p-4 rounded-3 mb-3 shadow-sm border-0 bg-light">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h6 class="fw-bold mb-1 fs-5 text-dark">{{ match.matched_title }}</h6>
+                                    <p class="mb-0 text-muted small"><i class="fa-solid fa-location-dot me-1"></i> {{ match.building_name }}</p>
+                                </div>
+                                {% if match.match_status|lower == 'matched' or item.status|lower == 'matched' %}
+                                    <button class="btn btn-sm btn-accent rounded-pill px-4 fw-bold shadow-sm" onclick="alert('Initiate Claim feature coming soon')">Initiate Claim</button>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="small text-secondary mb-3">{{ match.matched_desc }}</p>
+                            
+                            <!-- Match Score Progress Bar -->
+                            <div class="mt-2">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="small fw-bold text-muted">AI Match Confidence</span>
+                                    <span class="small fw-bold {% if match.match_score >= 80 %}text-success{% elif match.match_score >= 50 %}text-warning{% else %}text-danger{% endif %}">{{ match.match_score }}%</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar {% if match.match_score >= 80 %}bg-success{% elif match.match_score >= 50 %}bg-warning{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ match.match_score }}%;" aria-valuenow="{{ match.match_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white border-0 py-3 px-4 text-center rounded-bottom-4">
+                <a href="{{ url_for('student.my_items') }}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold">Back to My Items</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

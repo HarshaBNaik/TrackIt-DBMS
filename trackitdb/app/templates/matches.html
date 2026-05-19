@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Item Matches - TrackIt{% endblock %}
+
+{% block content %}
+<div class="row mb-4 pt-2">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('student.my_items') }}" class="text-decoration-none" style="color: var(--primary-color);">My Items</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Matches</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold mb-3" style="color: var(--primary-color);">Review Matches</h2>
+        <div class="mb-3">
+            <a href="{{ url_for('student.dashboard') }}"
+               class="btn btn-outline-secondary btn-sm me-2">
+                ← Dashboard
+            </a>
+            <a href="{{ url_for('student.my_items') }}"
+               class="btn btn-outline-primary btn-sm">
+                ← My Items
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- YOUR ITEM (Left Column) -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 sticky-lg-top" style="top: 2rem;">
+            <div class="card-header bg-primary bg-opacity-10 border-0 pt-4 px-4">
+                <h6 class="fw-bold text-uppercase" style="color: var(--primary-color); letter-spacing: 0.5px;"><i class="fa-solid fa-box me-2"></i> Your Item</h6>
+            </div>
+            <div class="card-body p-4">
+                <h4 class="fw-bold text-dark border-bottom pb-3 mb-3">{{ item.title }}</h4>
+                <div class="mb-3">
+                    <span class="badge badge-{{ item.status|lower }} rounded-pill px-3 py-1">{{ item.status|capitalize }}</span>
+                </div>
+                
+                <p class="text-muted small mb-4">{{ item.description }}</p>
+                
+                <div class="d-flex flex-column gap-3">
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 0.5px;">Category</small>
+                        <div class="fw-medium"><i class="fa-solid fa-tag text-secondary me-2"></i> {{ item.category_name }}</div>
+                    </div>
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 0.5px;">Location</small>
+                        <div class="fw-medium"><i class="fa-solid fa-location-dot text-secondary me-2"></i> {{ item.building_name }}</div>
+                    </div>
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 0.5px;">Date</small>
+                        <div class="fw-medium"><i class="fa-regular fa-calendar text-secondary me-2"></i> {{ item.date_lost_found }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- POTENTIAL MATCHES (Right Column) -->
+    <div class="col-lg-8">
+        {% if matches %}
+            <h5 class="fw-bold mb-4"><i class="fa-solid fa-handshake text-accent me-2"></i> Potential Matches Found ({{ matches|length }})</h5>
+            
+            <div class="d-flex flex-column gap-4">
+                {% for match in matches %}
+                <div class="card shadow-sm border-0 rounded-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">{{ match.other_title }}</h5>
+                                <span class="badge {% if match.match_status|lower == 'confirmed' %}bg-success{% elif match.match_status|lower == 'pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %} rounded-pill px-3 py-1 mb-2">
+                                    {{ match.match_status|capitalize }}
+                                </span>
+                            </div>
+                            <div class="text-end" style="min-width: 120px;">
+                                <div class="small fw-bold mb-1 text-muted">Match Score</div>
+                                <div class="d-flex align-items-center justify-content-end gap-2">
+                                    <span class="fw-bold {% if match.match_score >= 70 %}text-success{% elif match.match_score >= 40 %}text-warning{% else %}text-danger{% endif %}">{{ match.match_score|round(1) }}%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress mb-4" style="height: 6px;">
+                            <div class="progress-bar {% if match.match_score >= 70 %}bg-success{% elif match.match_score >= 40 %}bg-warning{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ match.match_score }}%;" aria-valuenow="{{ match.match_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        
+                        <div class="row g-3 mb-4 bg-light p-3 rounded-3">
+                            <div class="col-12">
+                                <p class="mb-0 small text-dark">{{ match.other_desc }}</p>
+                            </div>
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block"><i class="fa-solid fa-user me-1"></i> Reported by</small>
+                                <span class="fw-medium">{{ match.first_name }}</span>
+                            </div>
+                            <div class="col-sm-6">
+                                <small class="text-muted d-block"><i class="fa-solid fa-location-dot me-1"></i> Location</small>
+                                <span class="fw-medium">{{ match.building_name }}</span>
+                            </div>
+                        </div>
+                        
+                        {% if match.match_status|lower == 'pending' %}
+                            <!-- Initiate Claim Button (Triggers Modal) -->
+                            <button type="button" class="btn btn-accent rounded-pill px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#claimModal{{ match.match_id }}">
+                                <i class="fa-solid fa-check-circle me-1"></i> Initiate Claim
+                            </button>
+                            
+                            <!-- Claim Modal -->
+                            <div class="modal fade" id="claimModal{{ match.match_id }}" tabindex="-1" aria-labelledby="claimModalLabel{{ match.match_id }}" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 rounded-4 shadow">
+                                        <div class="modal-header border-0 pb-0">
+                                            <h5 class="modal-title fw-bold" id="claimModalLabel{{ match.match_id }}" style="color: var(--primary-color);">Claim Item</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <form action="{{ url_for('student.initiate_claim', match_id=match.match_id) }}" method="POST">
+                                            <div class="modal-body">
+                                                <p class="small text-muted mb-3">You are claiming: <strong>{{ match.other_title }}</strong></p>
+                                                <div class="mb-3">
+                                                    <label for="claim_reason{{ match.match_id }}" class="form-label fw-bold small text-dark">Why is this yours? (Provide distinct identifying details)</label>
+                                                    <textarea class="form-control" id="claim_reason{{ match.match_id }}" name="claim_reason" rows="3" required placeholder="e.g. My bottle has a small scratch on the bottom..." style="resize: none;"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-0 pt-0">
+                                                <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold">Submit Claim</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+        {% else %}
+            <div class="text-center py-5 bg-white shadow-sm border-0 rounded-4 mb-5 h-100 d-flex flex-column justify-content-center align-items-center" style="min-height: 400px;">
+                <div class="bg-light d-inline-block p-4 rounded-circle mb-3 text-muted">
+                    <i class="fa-solid fa-magnifying-glass fs-1"></i>
+                </div>
+                <h5 class="fw-bold text-muted mb-2">No matches found yet</h5>
+                <p class="text-secondary small">System is looking for matches. Check back later.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

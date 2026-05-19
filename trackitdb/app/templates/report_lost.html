@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Report Lost Item - TrackIt{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center pt-3">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                <div class="d-flex align-items-center mb-2">
+                    <div class="bg-primary bg-opacity-10 p-2 rounded-circle me-3">
+                        <i class="fa-solid fa-magnifying-glass fs-4" style="color: var(--primary-color);"></i>
+                    </div>
+                    <h3 class="fw-bold mb-0" style="color: var(--primary-color);">Report Lost Item</h3>
+                </div>
+                <p class="text-muted ms-5 ps-1 mb-0">Provide details about the item you lost to help us find a match.</p>
+            </div>
+            
+            <div class="card-body p-4 p-sm-5">
+                <form action="{{ url_for('main.report_lost') if 'main' in request.blueprint else '/report-lost' }}" method="POST" enctype="multipart/form-data">
+                    
+                    <div class="mb-4">
+                        <label for="title" class="form-label fw-bold">Item Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control bg-light py-2 border-0" id="title" name="title" placeholder="e.g., Blue Tupperware Bottle, iPhone 13" required>
+                        <div class="form-text">Keep it short and descriptive.</div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="category_id" class="form-label fw-bold">Category <span class="text-danger">*</span></label>
+                            <select class="form-select bg-light py-2 border-0" id="category_id" name="category_id" required>
+                                <option value="" selected disabled>Select a category</option>
+                                {% if categories %}
+                                    {% for cat in categories %}
+                                        <option value="{{ cat.category_id }}">{{ cat.category_name }}</option>
+                                    {% endfor %}
+                                {% else %}
+                                    <!-- Fallback if categories not loaded from DB -->
+                                    <option value="1">Electronics</option>
+                                    <option value="2">Documents</option>
+                                    <option value="3">Accessories</option>
+                                    <option value="4">Stationery</option>
+                                    <option value="5">Keys</option>
+                                    <option value="6">Others</option>
+                                {% endif %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="date_lost" class="form-label fw-bold">Date Lost <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control bg-light py-2 border-0" id="date_lost" name="date_lost" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="location_id" class="form-label fw-bold">Location Lost (Approximate) <span class="text-danger">*</span></label>
+                        <select class="form-select bg-light py-2 border-0" id="location_id" name="location_id" required>
+                            <option value="" selected disabled>Select a location</option>
+                            {% if locations %}
+                                {% for loc in locations %}
+                                    <option value="{{ loc.location_id }}">{{ loc.building_name }} - {{ loc.room_number }}</option>
+                                {% endfor %}
+                            {% else %}
+                                <!-- Fallback if locations not loaded from DB -->
+                                <option value="1">Main Library</option>
+                                <option value="2">Student Cafeteria</option>
+                                <option value="3">Academic Block A</option>
+                                <option value="4">Academic Block B</option>
+                                <option value="5">Sports Complex</option>
+                                <option value="6">Hostel Area</option>
+                                <option value="7">Campus Grounds</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label fw-bold">Detailed Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control bg-light border-0" id="description" name="description" rows="4" placeholder="Describe the item's appearance, brand, color, unique marks, etc." required></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="additional_details" class="form-label fw-bold">Additional Details</label>
+                        <input type="text" class="form-control bg-light py-2 border-0" id="additional_details" name="additional_details" placeholder="Any other identifying features?">
+                    </div>
+
+                    <div class="mb-5">
+                        <label for="image" class="form-label fw-bold">Upload Image (Optional)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="fa-regular fa-image text-muted"></i></span>
+                            <input class="form-control bg-light py-2 border-0" type="file" id="image" name="image" accept="image/*">
+                        </div>
+                        <div class="form-text">A picture helps significantly in finding matches.</div>
+                    </div>
+                    
+                    <hr class="mb-4">
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('main.dashboard') if 'main' in request.blueprint else '/dashboard' }}" class="btn btn-light text-muted fw-bold px-4 py-2 rounded-pill">Cancel</a>
+                        <button type="submit" class="btn btn-primary-custom py-2 px-5 fw-bold rounded-pill shadow-sm">Submit Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
